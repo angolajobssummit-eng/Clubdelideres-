@@ -485,3 +485,16 @@ body.busy { cursor: progress; }
   .fundbloco img { max-width: 260px; }
   .convite { transform: none; margin: 10px auto 0; }
 }
+
+/* Membros fundadores */
+.fundadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px 24px; margin-top: 10px; }
+.fd { margin: 0; text-align: center; }
+.fd img, .fd__ini { width: 168px; height: 168px; border-radius: 50%; object-fit: cover; object-position: 50% 22%; margin: 0 auto 14px; display: block; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--gold-2), 0 20px 40px -24px rgba(10,20,40,.55); background: #f7f0e0; }
+.fd__ini { display: grid; place-items: center; font-family: var(--serif); font-size: 2.6rem; color: #e2c475; background: linear-gradient(135deg, #0f1f3d, #08122a); }
+.fd b { display: block; font-family: var(--serif); font-size: 1.08rem; color: var(--ink); line-height: 1.25; }
+.fd span { display: block; font-size: .84rem; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.fd em { display: block; font-style: normal; font-size: .8rem; font-weight: 700; color: var(--gold); margin-top: 4px; }
+@media (max-width: 980px) { .fundadores { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .fundadores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; } .fd img, .fd__ini { width: 128px; height: 128px; } .fd b { font-size: .98rem; } .fd span { font-size: .78rem; } }
+.fd .fd__ini { display: grid; place-items: center; font-size: 2.6rem; color: #e2c475; margin: 0 auto 14px; line-height: 1; }
+@media (max-width: 640px) { .fd .fd__ini { font-size: 2rem; } }

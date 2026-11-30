@@ -183,7 +183,6 @@
         '<div class="news__side">' + (noticias.length > 1 ? noticias.slice(1).map(function (n) { return '<a class="news__item" href="#/noticias/' + esc(n.slug) + '"><span class="badge badge--gold">' + esc(n.categoria) + "</span><b>" + esc(n.titulo) + '</b><span class="small">' + esc(data(n.publicado_em)) + "</span></a>"; }).join("") : '<div class="news__item"><b>Artigos de líderes em breve</b><span class="small">Os membros partilham aqui visão, experiência e casos.</span></div>') + "</div></div></div></section>" : "") +
       (S.defs.planos.length ? '<section class="sec"><div class="wrap"><div class="sec__head reveal"><div><div class="kicker">Adesão</div><h2>Quotas anuais</h2><p class="muted" style="margin:0">A admissão é feita por candidatura e decidida pela direcção do clube. A quota só é paga depois da aprovação.</p></div></div><div class="grid4">' +
         S.defs.planos.map(function (p, i) { return '<div class="card plan reveal' + (i === 2 ? " plan--top" : "") + '" style="--d:' + i * 90 + 'ms">' + (i === 2 ? '<span class="badge badge--gold" style="align-self:flex-start">Por convite da direcção</span>' : "") + "<h3>" + esc(p.nome) + '</h3><p class="small">' + esc(p.descricao || "") + "</p>" + precoPlano(p) + '<a class="btn btn--sm" href="#/adesao?plano=' + esc(p.id) + '" style="margin-top:12px">Apresentar candidatura</a></div>'; }).join("") + "</div></div></section>" : "") +
-      (D.length ? '<section class="sec sec--soft"><div class="wrap"><div class="sec__head reveal"><div><div class="kicker">Liderança</div><h2>Órgãos sociais</h2></div><a class="btn btn--line btn--sm" href="#/sobre">Sobre o clube</a></div>' + orgaos(D.filter(function (d) { return d.orgao !== "Fundador"; }), true) + "</div></section>" : "") +
       '<section class="cta"><div class="wrap cta__in reveal"><div><h2>Se lidera, a sua cadeira está à espera.</h2><p>Cada candidatura é lida pela direcção do clube. Respondemos pessoalmente a todas.</p></div><a class="btn btn--gold" href="#/adesao">Apresentar candidatura</a></div></section>';
     animar();
   }
@@ -196,12 +195,11 @@
       '<span class="convite__a">A Direcção</span></div>';
   }
   function fundadorBloco(D) {
-    var f = (D || []).filter(function (d) { return d.orgao === "Fundador"; })[0];
-    if (!f) return "";
-    return '<section class="sec sec--soft"><div class="wrap fundbloco reveal">' + (f.foto ? '<img src="' + esc(pubUrl(f.foto)) + '" alt="' + esc(f.nome) + '">' : "") +
-      '<div><div class="kicker">Quem está por trás</div><h2>Uma iniciativa de ' + esc(f.nome) + '</h2><p class="lead">O Club Global de Líderes nasce da ' + esc(f.organizacao || "Luadeira Digital Angola") + ', a casa que organiza o GiLF, o Fórum Global de Investimento e Liderança, e a Gala Prémios Líderes Angola.</p>' +
-      '<p>Depois de anos a juntar decisores em palco, faltava um lugar onde pudessem continuar a conversa durante o resto do ano. É esse o papel do clube.</p>' +
-      '<p class="small" style="margin:0"><b>' + esc(f.nome) + "</b> · " + esc(String(f.cargo || "").replace(/^Fundador\s*·\s*/, "Fundador · ")) + "</p></div></div></section>";
+    var L = (D || []).filter(function (d) { return d.orgao === "Membros Fundadores" || d.orgao === "Fundador"; });
+    if (!L.length) return "";
+    return '<section class="sec sec--soft"><div class="wrap"><div class="head reveal"><div class="kicker">Quem fundou o clube</div><h2>Os membros fundadores</h2>' +
+      '<p class="muted" style="max-width:680px;margin:0 auto">Mulheres e homens com percursos de responsabilidade no Estado, nas empresas e na sociedade, que decidiram criar juntos um lugar de encontro para quem lidera. O clube nasce da Luadeira Digital Angola, organizadora do GiLF e da Gala Prémios Líderes Angola.</p></div>' +
+      fundadores(L, true) + '<p style="text-align:center;margin:26px 0 0"><a class="btn btn--line btn--sm" href="#/sobre">Conhecer o clube</a></p></div></section>';
   }
   function animar() {
     var reduz = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -211,12 +209,20 @@
       x.target.querySelectorAll("[data-count]").forEach(function (c) { var alvo = Number(c.dataset.count) || 0, t0 = performance.now(); (function passo(t) { var k = Math.min(1, (t - t0) / 1200); c.textContent = Math.round(alvo * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(passo); })(t0); }); }); }, { threshold: .15 });
     els.forEach(function (e) { io.observe(e); });
   }
-  var ORGAOS = ["Fundador", "Mesa da Assembleia Geral", "Conselho Fiscal", "Direcção", "Conselho Consultivo"];
+  var ORGAOS = ["Membros Fundadores", "Fundador", "Mesa da Assembleia Geral", "Conselho Fiscal", "Direcção", "Conselho Consultivo"];
   function pessoa(d) { return '<figure class="member">' + (d.foto ? '<img src="' + esc(pubUrl(d.foto)) + '" alt="' + esc(d.nome) + '" loading="lazy">' : '<div class="member__ini" role="img" aria-label="' + esc(d.nome) + '">' + esc(iniciais(String(d.nome).replace(/^(Dra?\.|Eng\.|Dr\.)\s+/i, ""))) + "</div>") + "<figcaption><b>" + esc(d.nome) + "</b><span>" + esc(d.cargo) + "</span>" + (d.organizacao ? '<em class="member__org">' + esc(d.organizacao) + "</em>" : "") + "</figcaption></figure>"; }
+  function fundadores(L, anim) {
+    return '<div class="fundadores">' + L.map(function (d, i) {
+      var papel = String(d.cargo || "").replace(/^Membro Fundador\s*·\s*/i, "");
+      return '<figure class="fd' + (anim ? " reveal" : "") + '" style="--d:' + i * 60 + 'ms">' + (d.foto ? '<img src="' + esc(pubUrl(d.foto)) + '" alt="' + esc(d.nome) + '" loading="lazy">' : '<span class="fd__ini">' + esc(iniciais(String(d.nome).replace(/^(Dra?\.|Dr\.|Eng\.)\s+/i, ""))) + "</span>") +
+        "<figcaption><b>" + esc(d.nome) + "</b><span>" + esc(papel) + "</span>" + (d.organizacao ? "<em>" + esc(d.organizacao) + "</em>" : "") + "</figcaption></figure>";
+    }).join("") + "</div>";
+  }
   function orgaos(D, anim) {
     var grupos = {}, ordem = []; D.forEach(function (d) { var o = d.orgao || "Direcção"; if (!grupos[o]) { grupos[o] = []; ordem.push(o); } grupos[o].push(d); });
     ordem.sort(function (a, b) { var ia = ORGAOS.indexOf(a), ib = ORGAOS.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     return ordem.map(function (o) { var L = grupos[o];
+      if (o === "Membros Fundadores") return '<div class="orgao' + (anim ? " reveal" : "") + '"><h3 class="orgao__t">Membros fundadores</h3>' + fundadores(L, anim) + "</div>";
       if (o === "Fundador") return L.map(function (d) { return '<div class="fundador' + (anim ? " reveal" : "") + '">' + (d.foto ? '<img src="' + esc(pubUrl(d.foto)) + '" alt="' + esc(d.nome) + '">' : '<div class="member__ini">' + esc(iniciais(d.nome)) + "</div>") + '<div><span class="kicker">Fundador</span><h3>' + esc(d.nome) + "</h3><p>" + esc(String(d.cargo).replace(/^Fundador\s*·\s*/, "")) + "</p>" + (d.organizacao ? '<p class="fundador__org">' + esc(d.organizacao) + "</p>" : "") + "</div></div>"; }).join("");
       return '<div class="orgao' + (anim ? " reveal" : "") + '"><h3 class="orgao__t">' + esc(o) + '</h3><div class="team">' + L.map(pessoa).join("") + "</div></div>"; }).join("");
   }
