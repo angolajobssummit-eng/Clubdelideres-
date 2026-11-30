@@ -194,12 +194,13 @@
       '<dl class="convite__d"><div><dt>Admissão</dt><dd>Por candidatura</dd></div><div><dt>Lugares</dt><dd>' + livres + ' disponíveis</dd></div><div><dt>Quota</dt><dd>Anual</dd></div></dl>' +
       '<span class="convite__a">A Direcção</span></div>';
   }
-  function fundadorBloco(D) {
-    var L = (D || []).filter(function (d) { return d.orgao === "Membros Fundadores" || d.orgao === "Fundador"; });
+  function fundadorBloco(D, semBotao) {
+    var L = (D || []).filter(function (d) { return d.fundador && d.visivel !== false; });
     if (!L.length) return "";
-    return '<section class="sec sec--soft"><div class="wrap"><div class="head reveal"><div class="kicker">Quem fundou o clube</div><h2>Os membros fundadores</h2>' +
-      '<p class="muted" style="max-width:680px;margin:0 auto">Mulheres e homens com percursos de responsabilidade no Estado, nas empresas e na sociedade, que decidiram criar juntos um lugar de encontro para quem lidera. O clube nasce da Luadeira Digital Angola, organizadora do GiLF e da Gala Prémios Líderes Angola.</p></div>' +
-      fundadores(L, true) + '<p style="text-align:center;margin:26px 0 0"><a class="btn btn--line btn--sm" href="#/sobre">Conhecer o clube</a></p></div></section>';
+    var site = S.defs.site || {};
+    return '<section class="sec sec--soft"><div class="wrap"><div class="head reveal"><div class="kicker">Quem fundou o clube</div><h2>' + esc(site.fundadores_titulo || "Os membros fundadores") + "</h2>" +
+      (site.fundadores_texto ? '<p class="muted" style="max-width:680px;margin:0 auto">' + esc(site.fundadores_texto) + "</p>" : "") + "</div>" +
+      fundadores(L, true) + (semBotao ? "" : '<p style="text-align:center;margin:26px 0 0"><a class="btn btn--line btn--sm" href="#/sobre">Conhecer o clube</a></p>') + "</div></section>";
   }
   function animar() {
     var reduz = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -209,20 +210,20 @@
       x.target.querySelectorAll("[data-count]").forEach(function (c) { var alvo = Number(c.dataset.count) || 0, t0 = performance.now(); (function passo(t) { var k = Math.min(1, (t - t0) / 1200); c.textContent = Math.round(alvo * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(passo); })(t0); }); }); }, { threshold: .15 });
     els.forEach(function (e) { io.observe(e); });
   }
-  var ORGAOS = ["Membros Fundadores", "Fundador", "Mesa da Assembleia Geral", "Conselho Fiscal", "Direcção", "Conselho Consultivo"];
+  var ORGAOS = ["Fundador", "Mesa da Assembleia Geral", "Conselho Fiscal", "Direcção", "Conselho Consultivo", "Sem órgão (só membro fundador)"];
   function pessoa(d) { return '<figure class="member">' + (d.foto ? '<img src="' + esc(pubUrl(d.foto)) + '" alt="' + esc(d.nome) + '" loading="lazy">' : '<div class="member__ini" role="img" aria-label="' + esc(d.nome) + '">' + esc(iniciais(String(d.nome).replace(/^(Dra?\.|Eng\.|Dr\.)\s+/i, ""))) + "</div>") + "<figcaption><b>" + esc(d.nome) + "</b><span>" + esc(d.cargo) + "</span>" + (d.organizacao ? '<em class="member__org">' + esc(d.organizacao) + "</em>" : "") + "</figcaption></figure>"; }
   function fundadores(L, anim) {
     return '<div class="fundadores">' + L.map(function (d, i) {
-      var papel = String(d.cargo || "").replace(/^Membro Fundador\s*·\s*/i, "");
+      var papel = d.cargo || "";
       return '<figure class="fd' + (anim ? " reveal" : "") + '" style="--d:' + i * 60 + 'ms">' + (d.foto ? '<img src="' + esc(pubUrl(d.foto)) + '" alt="' + esc(d.nome) + '" loading="lazy">' : '<span class="fd__ini">' + esc(iniciais(String(d.nome).replace(/^(Dra?\.|Dr\.|Eng\.)\s+/i, ""))) + "</span>") +
         "<figcaption><b>" + esc(d.nome) + "</b><span>" + esc(papel) + "</span>" + (d.organizacao ? "<em>" + esc(d.organizacao) + "</em>" : "") + "</figcaption></figure>";
     }).join("") + "</div>";
   }
   function orgaos(D, anim) {
+    D = (D || []).filter(function (d) { return d.visivel !== false && d.orgao && !/^Sem órgão/.test(d.orgao); });
     var grupos = {}, ordem = []; D.forEach(function (d) { var o = d.orgao || "Direcção"; if (!grupos[o]) { grupos[o] = []; ordem.push(o); } grupos[o].push(d); });
     ordem.sort(function (a, b) { var ia = ORGAOS.indexOf(a), ib = ORGAOS.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
     return ordem.map(function (o) { var L = grupos[o];
-      if (o === "Membros Fundadores") return '<div class="orgao' + (anim ? " reveal" : "") + '"><h3 class="orgao__t">Membros fundadores</h3>' + fundadores(L, anim) + "</div>";
       if (o === "Fundador") return L.map(function (d) { return '<div class="fundador' + (anim ? " reveal" : "") + '">' + (d.foto ? '<img src="' + esc(pubUrl(d.foto)) + '" alt="' + esc(d.nome) + '">' : '<div class="member__ini">' + esc(iniciais(d.nome)) + "</div>") + '<div><span class="kicker">Fundador</span><h3>' + esc(d.nome) + "</h3><p>" + esc(String(d.cargo).replace(/^Fundador\s*·\s*/, "")) + "</p>" + (d.organizacao ? '<p class="fundador__org">' + esc(d.organizacao) + "</p>" : "") + "</div></div>"; }).join("");
       return '<div class="orgao' + (anim ? " reveal" : "") + '"><h3 class="orgao__t">' + esc(o) + '</h3><div class="team">' + L.map(pessoa).join("") + "</div></div>"; }).join("");
   }
@@ -233,7 +234,8 @@
     main.innerHTML = '<div class="wrap page-head"><div class="kicker">Sobre</div><h1>Sobre o Club Global de Líderes</h1><p class="muted" style="max-width:680px">Um clube de pessoas, não de cargos. Reúne CEOs, presidentes de conselhos de administração e líderes políticos que acreditam que o país avança mais depressa quando quem decide se conhece, se respeita e conversa com franqueza.</p></div>' +
       '<section class="sec" style="padding-top:10px"><div class="wrap grid3">' +
         '<div class="card"><h3>Missão</h3><p style="margin:0">' + esc(site.missao || "") + '</p></div><div class="card"><h3>Visão</h3><p style="margin:0">' + esc(site.visao || "") + '</p></div><div class="card"><h3>Valores</h3><p style="margin:0">' + esc(site.valores || "") + "</p></div></div></section>" +
-      '<section class="sec sec--soft"><div class="wrap"><div class="head"><div class="kicker">Liderança</div><h2>Órgãos sociais</h2></div>' + (Dd === undefined ? carregando() : falhou(Dd) || (Dd.length ? orgaos(Dd) : '<div class="empty">A composição dos órgãos sociais será publicada em breve.</div>')) + "</div></section>" + pilares();
+      (Array.isArray(Dd) ? fundadorBloco(Dd, true) : "") +
+      '<section class="sec"><div class="wrap"><div class="head"><div class="kicker">Governação</div><h2>Órgãos sociais</h2></div>' + (Dd === undefined ? carregando() : falhou(Dd) || (Dd.length ? orgaos(Dd) : '<div class="empty">A composição dos órgãos sociais será publicada em breve.</div>')) + "</div></section>" + pilares();
   }
 
   function pgNoticias(q) {
@@ -543,7 +545,7 @@
   function admDireccao() {
     var D = need("pub:direccao", function () { return sb.from("direccao").select("*").order("ordem").then(ok); });
     if (D === undefined) return carregando(); if (D.erro) return falhou(D);
-    return '<div class="sec__head"><h2 style="font-size:1.4rem">Órgãos sociais</h2><button class="btn btn--sm" type="button" data-act="d-editar">+ Adicionar pessoa</button></div><div class="tablewrap"><table class="tbl"><thead><tr><th></th><th>Nome</th><th>Órgão</th><th>Cargo</th><th>Ordem</th><th></th></tr></thead><tbody>' + D.map(function (d) { return '<tr><td><img class="thumb" src="' + esc(pubUrl(d.foto) || "img/logo-cgl.svg") + '" alt=""></td><td><b>' + esc(d.nome) + "</b></td><td>" + esc(d.orgao || "") + "</td><td>" + esc(d.cargo) + "</td><td>" + d.ordem + '</td><td><button class="btn btn--line btn--sm" type="button" data-act="d-editar" data-id="' + d.id + '">Editar</button></td></tr>'; }).join("") + "</tbody></table></div>";
+    return '<div class="sec__head"><div><h2 style="font-size:1.4rem">Órgãos sociais e membros fundadores</h2><p class="small" style="margin:4px 0 0">Adicione, edite e ordene as pessoas. Marque «Membro fundador» para aparecerem na secção de fundadores. O título e o texto dessa secção editam-se em Definições.</p></div><button class="btn btn--sm" type="button" data-act="d-editar">+ Adicionar pessoa</button></div><div class="tablewrap"><table class="tbl"><thead><tr><th></th><th>Nome</th><th>Órgão</th><th>Cargo</th><th>Ordem</th><th></th></tr></thead><tbody>' + D.map(function (d) { return '<tr><td><img class="thumb" src="' + esc(pubUrl(d.foto) || "img/logo-cgl.svg") + '" alt=""></td><td><b>' + esc(d.nome) + "</b>" + (d.fundador ? ' <span class="badge badge--gold">Fundador(a)</span>' : "") + (d.visivel === false ? ' <span class="badge">Oculto</span>' : "") + "</td><td>" + esc(d.orgao || "") + "</td><td>" + esc(d.cargo) + "</td><td>" + d.ordem + '</td><td><button class="btn btn--line btn--sm" type="button" data-act="d-editar" data-id="' + d.id + '">Editar</button></td></tr>'; }).join("") + "</tbody></table></div>";
   }
   function admMensagens() {
     var M = need("adm:msgs", function () { return sb.from("mensagens").select("*").order("criado_em", { ascending: false }).limit(500).then(ok); });
@@ -641,7 +643,7 @@
     var P = S.defs.pagamento || {}, Si = S.defs.site || {};
     return '<div class="split"><form class="form box" id="fPlanos"><h3>Categorias de membro e quotas</h3><p class="small">Os valores aparecem na adesão e geram o valor de cada quota.</p><div id="planRows">' + S.defs.planos.map(linhaPlano).join("") + '</div><div class="btns"><button class="btn btn--line btn--sm" type="button" data-act="plano-add">+ Plano</button><button class="btn btn--sm" type="submit">Guardar planos</button></div></form>' +
       '<form class="form box" id="fPag"><h3>Dados de pagamento</h3><label>Titular<input name="titular" value="' + esc(P.titular || "") + '"></label><div class="two"><label>Banco<input name="banco" value="' + esc(P.banco || "") + '"></label><label>IBAN<input name="iban" value="' + esc(P.iban || "") + '"></label></div><div class="two"><label>Multicaixa Express<input name="mcx" value="' + esc(P.mcx || "") + '"></label><label>WhatsApp para comprovativos<input name="whatsapp" value="' + esc(P.whatsapp || "") + '"></label></div><label>Instruções<textarea name="instrucoes">' + esc(P.instrucoes || "") + '</textarea></label><div><button class="btn btn--sm" type="submit">Guardar pagamento</button></div></form></div>' +
-      '<div class="split" style="margin-top:18px"><form class="form box" id="fSite"><h3>Textos e contactos do site</h3><label>Missão<textarea name="missao">' + esc(Si.missao || "") + '</textarea></label><label>Visão<textarea name="visao" style="min-height:70px">' + esc(Si.visao || "") + '</textarea></label><label>Valores<input name="valores" value="' + esc(Si.valores || "") + '"></label><div class="two"><label>Email<input name="email" type="email" value="' + esc(Si.email || "") + '"></label><label>Telefone / WhatsApp<input name="telefone" value="' + esc(Si.telefone || "") + '"></label></div><label>Morada<input name="morada" value="' + esc(Si.morada || "") + '"></label><div class="two"><label>Site<input name="site" value="' + esc(Si.site || "") + '"></label><label>Facebook<input name="facebook" value="' + esc(Si.facebook || "") + '"></label></div><div class="two"><label>Instagram<input name="instagram" value="' + esc(Si.instagram || "") + '"></label><label>X<input name="x" value="' + esc(Si.x || "") + '"></label><label>LinkedIn<input name="linkedin" value="' + esc(Si.linkedin || "") + '"></label></div><div><button class="btn btn--sm" type="submit">Guardar textos</button></div></form>' +
+      '<div class="split" style="margin-top:18px"><form class="form box" id="fSite"><h3>Textos e contactos do site</h3><label>Missão<textarea name="missao">' + esc(Si.missao || "") + '</textarea></label><label>Visão<textarea name="visao" style="min-height:70px">' + esc(Si.visao || "") + '</textarea></label><label>Valores<input name="valores" value="' + esc(Si.valores || "") + '"></label><label>Título da secção de fundadores<input name="fundadores_titulo" value="' + esc(Si.fundadores_titulo || "Os membros fundadores") + '"></label><label>Texto da secção de fundadores<textarea name="fundadores_texto">' + esc(Si.fundadores_texto || "") + '</textarea></label><div class="two"><label>Email<input name="email" type="email" value="' + esc(Si.email || "") + '"></label><label>Telefone / WhatsApp<input name="telefone" value="' + esc(Si.telefone || "") + '"></label></div><label>Morada<input name="morada" value="' + esc(Si.morada || "") + '"></label><div class="two"><label>Site<input name="site" value="' + esc(Si.site || "") + '"></label><label>Facebook<input name="facebook" value="' + esc(Si.facebook || "") + '"></label></div><div class="two"><label>Instagram<input name="instagram" value="' + esc(Si.instagram || "") + '"></label><label>X<input name="x" value="' + esc(Si.x || "") + '"></label><label>LinkedIn<input name="linkedin" value="' + esc(Si.linkedin || "") + '"></label></div><div><button class="btn btn--sm" type="submit">Guardar textos</button></div></form>' +
       '<form class="form box" id="fLim"><h3>Limite de membros</h3><p class="small">Número máximo de membros activos e data até à qual o limite se aplica. Ao atingir o limite, a aprovação fica bloqueada e as candidaturas ficam em lista de espera.</p><div class="two"><label>Máximo de membros<input name="max" type="number" min="0" value="' + esc(((S.defs.limite || {}).max) || 0) + '"></label><label>Válido até<input name="ate" type="date" value="' + esc((S.defs.limite || {}).ate || "") + '"></label></div><div><button class="btn btn--sm" type="submit">Guardar limite</button></div></form>' +
       '<div class="box"><h3>Administradores</h3>' + (A === undefined ? carregando() : falhou(A) || '<ul style="padding-left:18px">' + A.map(function (a) { return "<li>" + esc(a.nome || "") + ' <span class="small">' + esc(a.email) + '</span> <button class="linkbtn small" type="button" data-act="adm-remover" data-email="' + esc(a.email) + '">remover</button></li>'; }).join("") + "</ul>") +
       '<form class="form" id="fAdm"><label>Dar acesso de administrador (email de uma conta existente)<input name="email" type="email" required></label><div><button class="btn btn--sm" type="submit">Adicionar administrador</button></div></form></div></div>';
@@ -660,7 +662,7 @@
     var fl = document.getElementById("fLim");
     if (fl) fl.addEventListener("submit", function (e) { e.preventDefault(); var d = new FormData(fl); guardarDef("limite", { max: Math.max(0, Number(d.get("max")) || 0), ate: d.get("ate") || null }); limpar("pub:vagas"); });
     var fs = document.getElementById("fSite");
-    if (fs) fs.addEventListener("submit", function (e) { e.preventDefault(); var d = new FormData(fs), o = {}; ["missao", "visao", "valores", "email", "telefone", "morada", "site", "facebook", "instagram", "x", "linkedin"].forEach(function (k) { o[k] = String(d.get(k) || "").trim(); }); guardarDef("site", o); });
+    if (fs) fs.addEventListener("submit", function (e) { e.preventDefault(); var d = new FormData(fs), o = {}; ["missao", "visao", "valores", "fundadores_titulo", "fundadores_texto", "email", "telefone", "morada", "site", "facebook", "instagram", "x", "linkedin"].forEach(function (k) { o[k] = String(d.get(k) || "").trim(); }); guardarDef("site", o); });
     var fe = document.getElementById("fEnt");
     if (fe) fe.addEventListener("submit", function (e) { e.preventDefault(); var c = String(new FormData(fe).get("c") || "").trim().toUpperCase(); fe.reset(); validarCodigo(c); });
     var fa = document.getElementById("fAdm");
@@ -702,11 +704,24 @@
         if (id) ok(await sb.from("beneficios").update(o).eq("id", id)); else ok(await sb.from("beneficios").insert(o)); fechar(); }, "Benefício guardado", ["adm:benef", "pub:benef"]).catch(function () {}); });
   }
   function editarDireccao(id) {
-    var p = id ? (C["pub:direccao"] || []).filter(function (x) { return x.id === id; })[0] : { ordem: 10 };
-    abrir('<h2 id="mTitle">' + (id ? "Editar" : "Adicionar pessoa") + '</h2><form class="form" id="fEd"><label>Nome<input name="nome" required value="' + esc(p.nome || "") + '"></label><label>Cargo<input name="cargo" required value="' + esc(p.cargo || "") + '"></label><div class="two"><label>Órgão<select name="orgao">' + ORGAOS.map(function (o) { return "<option" + ((p.orgao || "Direcção") === o ? " selected" : "") + ">" + o + "</option>"; }).join("") + '</select></label><label>Organização / empresa<input name="organizacao" value="' + esc(p.organizacao || "") + '"></label></div><div class="two"><label>Ordem<input name="ordem" type="number" value="' + (p.ordem || 0) + '"></label><label>Fotografia<input name="img" type="file" accept="image/*"></label></div><div class="btns"><button class="btn" type="submit">Guardar</button>' + (id ? '<button class="btn btn--line" type="button" data-act="d-apagar" data-id="' + id + '">Remover</button>' : "") + "</div></form>");
+    var p = id ? (C["pub:direccao"] || []).filter(function (x) { return x.id === id; })[0] : { ordem: 50, fundador: true, visivel: true, orgao: "Direcção" };
+    abrir('<h2 id="mTitle">' + (id ? "Editar · " + esc(p.nome) : "Adicionar pessoa") + '</h2><form class="form" id="fEd">' +
+      (p.foto ? '<img src="' + esc(pubUrl(p.foto)) + '" alt="" style="width:110px;height:110px;border-radius:50%;object-fit:cover;object-position:50% 22%;margin:0 auto">' : "") +
+      '<label>Nome<input name="nome" required maxlength="120" value="' + esc(p.nome || "") + '" placeholder="ex.: Dra. Ana Silva"></label>' +
+      '<label>Cargo<input name="cargo" required maxlength="160" value="' + esc(p.cargo || "") + '" placeholder="ex.: Presidente da Direcção"></label>' +
+      '<div class="two"><label>Órgão<select name="orgao">' + ORGAOS.map(function (o) { return "<option" + ((p.orgao || "Direcção") === o ? " selected" : "") + ">" + o + "</option>"; }).join("") + '</select></label><label>Organização / empresa<input name="organizacao" maxlength="120" value="' + esc(p.organizacao || "") + '"></label></div>' +
+      '<label>Nota biográfica (opcional)<textarea name="bio" maxlength="800">' + esc(p.bio || "") + "</textarea></label>" +
+      '<div class="two"><label>Ordem de apresentação<input name="ordem" type="number" value="' + (p.ordem || 0) + '"></label><label>Fotografia ' + (p.foto ? "(substituir)" : "") + '<input name="img" type="file" accept="image/*"></label></div>' +
+      '<label class="check"><input type="checkbox" name="fundador"' + (p.fundador ? " checked" : "") + '> Membro fundador (aparece na secção «Os membros fundadores»)</label>' +
+      '<label class="check"><input type="checkbox" name="visivel"' + (p.visivel !== false ? " checked" : "") + '> Visível no site</label>' +
+      (p.foto ? '<label class="check"><input type="checkbox" name="semfoto"> Retirar a fotografia</label>' : "") +
+      '<div class="btns"><button class="btn" type="submit">Guardar</button>' + (id ? '<button class="btn btn--line" type="button" data-act="d-apagar" data-id="' + id + '">Remover</button>' : "") + "</div></form>");
     document.getElementById("fEd").addEventListener("submit", function (e) { e.preventDefault(); var d = new FormData(this);
-      acao(async function () { var img = await upload(d.get("img"), "direccao"), o = { nome: String(d.get("nome")).trim(), cargo: String(d.get("cargo")).trim(), orgao: d.get("orgao"), organizacao: String(d.get("organizacao") || "").trim(), ordem: Number(d.get("ordem")) || 0 }; if (img) o.foto = img;
-        if (id) ok(await sb.from("direccao").update(o).eq("id", id)); else ok(await sb.from("direccao").insert(o)); fechar(); }, "Guardado", ["pub:direccao"]).catch(function () {}); });
+      acao(async function () {
+        var img = await upload(d.get("img"), "direccao"), o = { nome: String(d.get("nome")).trim(), cargo: String(d.get("cargo")).trim(), orgao: d.get("orgao"), organizacao: String(d.get("organizacao") || "").trim(), bio: String(d.get("bio") || "").trim(), ordem: Number(d.get("ordem")) || 0, fundador: !!d.get("fundador"), visivel: !!d.get("visivel") };
+        if (img) o.foto = img; else if (d.get("semfoto")) o.foto = "";
+        if (id) ok(await sb.from("direccao").update(o).eq("id", id)); else ok(await sb.from("direccao").insert(o));
+        fechar(); }, "Guardado", ["pub:direccao"]).catch(function () {}); });
   }
   function fichaMembro(id) {
     var m = (C["adm:membros"] || []).filter(function (x) { return x.id === id; })[0]; if (!m) return;
