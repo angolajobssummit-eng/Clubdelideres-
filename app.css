@@ -386,7 +386,7 @@ body.busy { cursor: progress; }
 .hx__next span:last-child { font-size: .82rem; }
 .marquee { background: rgba(0,0,0,.28); border-top-color: rgba(217,182,92,.18); }
 .marquee span { font-family: var(--serif); font-weight: 600; color: rgba(255,255,255,.6); letter-spacing: .04em; }
-.marquee span::before, .marquee span:nth-child(n)::before { content: "✦" !important; color: #d9b65c !important; }
+.marquee span::before, .marquee span:nth-child(n)::before { content: "" !important; }
 /* cartão premium */
 .cartao { background: radial-gradient(300px 160px at 90% 0%, rgba(217,182,92,.35), transparent 60%), linear-gradient(135deg, #07101f 0%, #13284d 60%, #0b1730 100%); border: 1px solid rgba(217,182,92,.45); }
 .cartao::after { height: 3px; background: linear-gradient(90deg, #b8913a, #f3dc95, #b8913a); }
@@ -458,4 +458,30 @@ body.busy { cursor: progress; }
   .member b { font-size: .9rem; }
   .member span { font-size: .78rem; line-height: 1.35; display: block; }
   .member__ini { font-size: 1.9rem; }
+}
+
+/* ===== Tom mais humano: convite, fundador, numeração ===== */
+.hx h1 { font-size: clamp(2rem, 4.4vw, 3.4rem); }
+.hx h1 em { font-style: italic; font-weight: 600; color: #e2c475; }
+.hx__glow { opacity: .55; }
+.convite { position: relative; width: min(400px, 100%); padding: 38px 34px 30px; border-radius: 6px; background: linear-gradient(180deg, #fbf7ec, #f2ead6); color: #2a2418; box-shadow: 0 40px 80px -30px rgba(0,0,0,.7), inset 0 0 0 1px rgba(168,129,44,.35), inset 0 0 0 9px #fbf7ec, inset 0 0 0 10px rgba(168,129,44,.45); transform: rotate(-2deg); text-align: center; }
+.convite__selo { width: 64px; height: 64px; margin: 0 auto 14px; display: block; }
+.convite__k { display: block; font-size: .7rem; letter-spacing: .32em; text-transform: uppercase; color: #a8812c; font-weight: 700; }
+.convite__t { font-family: var(--serif); font-size: 1.9rem; line-height: 1.1; margin: 10px 0 14px; color: #1a1408; }
+.convite__l { display: block; width: 60px; height: 1px; background: #a8812c; margin: 0 auto 16px; }
+.convite__p { font-family: var(--serif); font-style: italic; font-size: 1.02rem; line-height: 1.5; color: #4a4030; margin: 0 0 20px; }
+.convite__d { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 22px; padding: 12px 0; border-top: 1px solid rgba(168,129,44,.3); border-bottom: 1px solid rgba(168,129,44,.3); }
+.convite__d dt { font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; color: #8a7a5a; }
+.convite__d dd { margin: 4px 0 0; font-weight: 700; font-size: .86rem; color: #1a1408; }
+.convite__a { font-family: var(--serif); font-style: italic; color: #6a5a3a; font-size: .95rem; }
+.feat__n { display: block; font-family: var(--serif); font-size: 1.6rem; color: var(--gold); line-height: 1; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.pilares .feat h3 { font-size: 1.15rem; }
+.pilares .feat p { font-size: .95rem; line-height: 1.6; }
+.fundbloco { display: grid; grid-template-columns: 300px 1fr; gap: 48px; align-items: center; }
+.fundbloco img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 15%; border-radius: 14px; box-shadow: 0 30px 60px -30px rgba(10,20,40,.5); }
+.fundbloco .lead { font-size: 1.12rem; line-height: 1.65; color: var(--ink); }
+@media (max-width: 860px) {
+  .fundbloco { grid-template-columns: 1fr; gap: 24px; }
+  .fundbloco img { max-width: 260px; }
+  .convite { transform: none; margin: 10px auto 0; }
 }

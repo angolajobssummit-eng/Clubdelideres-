@@ -7,10 +7,17 @@ delete from direccao;
 insert into direccao (nome, cargo, orgao, organizacao, foto, ordem) values
  ('David Moma', 'Fundador · Director Nacional de Projectos, Comunicação, Marketing e Parcerias Estratégicas', 'Fundador', 'Luadeira Digital Angola', 'img/david-moma.jpg', 1),
  ('Dra. Laurinda Macedo', 'Presidente da Assembleia Geral', 'Mesa da Assembleia Geral', '', '', 10),
- ('Francisca Savimbi', 'Secretária da Assembleia Geral', 'Mesa da Assembleia Geral', '', '', 11),
  ('Victorina Cuanga', 'Presidente do Conselho Fiscal', 'Conselho Fiscal', '', '', 20),
  ('Lídia Amões', 'Vogal do Conselho Fiscal', 'Conselho Fiscal', '', '', 21),
  ('Beatriz Alexandre Silva', 'Presidente da Direcção', 'Direcção', '', '', 30),
  ('Indira Soares', 'Vice-Presidente para Assuntos Estratégicos e Projectos', 'Direcção', '', '', 31),
  ('Natacha Massano', 'Vice-Presidente para o Sector Económico e Social', 'Direcção', '', '', 32),
  ('Lígia Fraga', 'Secretária-Geral', 'Direcção', '', '', 33);
+
+-- Quotas anuais (mínimo 5 000 000 Kz), só para CEOs e líderes políticos
+update definicoes set valor = '[
+  {"id":"executivo","nome":"Membro Executivo","descricao":"Para CEOs, PCAs, administradores e fundadores à frente de empresas e grupos económicos.","valor":5000000,"periodo":"anual"},
+  {"id":"estado","nome":"Membro de Estado","descricao":"Para ministros, secretários de Estado, deputados, governadores, diplomatas e dirigentes políticos.","valor":5000000,"periodo":"anual"},
+  {"id":"presidencial","nome":"Círculo Presidencial","descricao":"Lugar reservado nos jantares restritos, nas mesas com chefes de Estado e de Governo e nas delegações internacionais do clube.","valor":10000000,"periodo":"anual"},
+  {"id":"corporativo","nome":"Membro Corporativo","descricao":"Para grupos empresariais e instituições: até três representantes de topo e presença institucional nos encontros do clube.","valor":20000000,"periodo":"anual"}
+]'::jsonb where chave = 'planos';
