@@ -498,3 +498,10 @@ body.busy { cursor: progress; }
 @media (max-width: 640px) { .fundadores { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; } .fd img, .fd__ini { width: 128px; height: 128px; } .fd b { font-size: .98rem; } .fd span { font-size: .78rem; } }
 .fd .fd__ini { display: grid; place-items: center; font-size: 2.6rem; color: #e2c475; margin: 0 auto 14px; line-height: 1; }
 @media (max-width: 640px) { .fd .fd__ini { font-size: 2rem; } }
+
+/* Ponte GiLF e parceiros */
+.eco { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.eco__c { display: flex; flex-direction: column; gap: 8px; }
+.eco__c h3 { margin: 0; }
+.eco__c .btns { margin-top: auto; padding-top: 8px; }
+@media (max-width: 760px) { .eco { grid-template-columns: 1fr; } }
